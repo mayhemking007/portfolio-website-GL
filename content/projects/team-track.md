@@ -1,4 +1,4 @@
-# 📋 Team Track — Mini Issue Tracking System
+# Team Track — Mini Issue Tracking System
 
 **Team Track** is a full-stack web application inspired by tools like Jira, designed to help teams organize projects, manage sprints, and track tasks through a structured workflow.
 

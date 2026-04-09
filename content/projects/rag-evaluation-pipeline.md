@@ -1,4 +1,4 @@
-# 🔎 Distributed Retrieval and Evaluation Pipeline
+# Distributed Retrieval and Evaluation Pipeline
 
 A **microservice-based RAG + LLM evaluation system** designed to retrieve information, generate answers, and automatically evaluate answer quality using asynchronous processing.
 

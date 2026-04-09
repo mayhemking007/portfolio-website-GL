@@ -1,4 +1,4 @@
-# 🤖 AI Customer Support Pipeline
+# AI Customer Support Pipeline
 
 An **event-driven AI customer support system** that automates user query processing using microservices, semantic retrieval, and LLM-based response generation.
 
