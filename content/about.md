@@ -1,8 +1,8 @@
-Backend engineer focused on building **scalable, reliable systems** and solving **real-world engineering problems**. Currently working at **Tata Consultancy Services**, developing backend services for a **large-scale procurement platform**.
+Backend engineer focused on **scalable systems, distributed architectures, and solving real-world engineering problems**. Currently building **production backend systems** at **Tata Consultancy Services** for a **large-scale procurement platform**.
 
-I work primarily with **Node.js, PostgreSQL, Redis, and distributed system patterns**, and enjoy **optimizing APIs and backend workflows** for **performance and reliability**. I'm **highly adaptive**, **curious about new technologies**, and enjoy **exploring better ways to design and scale systems**.
+I primarily work with **Node.js, PostgreSQL, Redis, and event-driven system patterns**, and enjoy **optimizing APIs, backend workflows, and system reliability**. I'm deeply interested in **AI infrastructure, backend architecture, and open source**, and actively maintain **MemoGrafter**, an open-source conversational memory framework for LLM applications, while contributing to open-source software.
 
-Always interested in **learning, experimenting, and building systems** that work well under **real production constraints**.
+Always interested in **learning, experimenting, and building systems** that work reliably under **real production constraints**.
 
 ---
 

@@ -15,10 +15,11 @@ export const FILE_TREE: FileTreeNode[] = [
     type: "folder",
     name: "projects",
     children: [
+      {type : "file", name : "memo-grafter.md"},
       {type : "file", name : "searchify.md"},
       { type: "file", name: "ai-customer-support.md" },
-      { type: "file", name: "rag-evaluation-pipeline.md" },
       { type: "file", name: "team-track.md" },
+      { type: "file", name: "open-source.md" }
     ],
   },
   { type: "file", name: "README.md" },
@@ -33,10 +34,11 @@ export const CONTENT_PATHS: string[] = [
   "experience.md",
   "LICENSE.md",
   "contact.md",
-  "projects/rag-evaluation-pipeline.md",
+  "projects/memo-grafter.md",
   "projects/ai-customer-support.md",
   "projects/team-track.md",
-  "projects/searchify.md"
+  "projects/searchify.md",
+  "projects/open-source.md"
 ];
 
 export function isContentPath(path: string): boolean {

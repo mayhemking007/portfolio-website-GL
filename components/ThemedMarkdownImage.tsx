@@ -25,7 +25,7 @@ function getThemedSrc(src?: string, theme?: "light" | "dark"): string | undefine
 
 export default function ThemedMarkdownImage(props: ImgProps) {
   const { resolvedTheme } = useTheme();
-  const { src, alt, ...rest } = props;
+  const { src, alt, className, ...rest } = props;
 
   // Resolve theme only after mount so we read localStorage on the client (server always sends dark otherwise).
   const [clientTheme, setClientTheme] = useState<"light" | "dark" | null>(null);
@@ -56,6 +56,15 @@ export default function ThemedMarkdownImage(props: ImgProps) {
     );
   }
 
-  return <img src={themedSrc} alt={alt} {...rest} />;
-}
+  const isProjectPhoto = typeof src === "string" && src.startsWith("/photos/");
+  const imageClassName = isProjectPhoto
+    ? [
+        "my-4 block w-full max-w-3xl rounded-md border border-[var(--border-default)] bg-[var(--sidebar-bg)] object-contain shadow-sm",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")
+    : className;
 
+  return <img src={themedSrc} alt={alt} className={imageClassName} {...rest} />;
+}

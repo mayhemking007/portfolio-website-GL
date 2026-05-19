@@ -1,87 +1,103 @@
-# AI Customer Support Pipeline
+# AI Customer Support Pipeline 🤖
 
-An **event-driven AI customer support system** that automates user query processing using microservices, semantic retrieval, and LLM-based response generation.
+**AI Customer Support Pipeline** is an event-driven support automation system that processes customer queries through Kafka-based microservices, semantic retrieval, and LLM response generation.
 
----
-
-## 🔗 Links
-
-* 🐙 **GitHub Repository:** https://github.com/mayhemking007/AI-customer-support--pipeline
-
+The project demonstrates how AI support systems can be designed as distributed backend pipelines instead of a single monolithic chatbot endpoint.
 
 ---
 
-## 🚀 Overview
+## 📌 Project Snapshot
 
-This project implements an **event-driven LLM support automation pipeline** where multiple services process customer queries asynchronously.
-
-User requests flow through services responsible for **intent classification, knowledge retrieval, and response generation**, enabling scalable and modular AI support systems.
-
----
-
-## 🧱 Tech Stack
-
-**Backend**
-
-* Node.js
-* Apache Kafka
-* PostgreSQL (**pgvector**)
-* OpenAI API
-
-**Frontend**
-
-* React.js
-
-**Infrastructure**
-
-* Docker
-* Docker Compose
-* Microservice Architecture
+| Area | Details |
+| --- | --- |
+| Type | Event-driven AI support system |
+| Focus | Kafka, microservices, RAG, support automation |
+| Backend | Node.js |
+| Messaging | Apache Kafka |
+| Storage | PostgreSQL + pgvector |
+| AI | OpenAI API, semantic retrieval |
+| Infrastructure | Docker, Docker Compose |
+| GitHub | https://github.com/mayhemking007/AI-customer-support--pipeline |
 
 ---
 
-## ⚙️ Core Features
+## 🧩 Architecture
 
-### 🔄 Event-Driven Microservice Architecture
-
-Designed a **Kafka-based event pipeline** where services communicate through topics to process support requests asynchronously across multiple stages.
+```text
+                         +----------------------+
+                         |   Customer / UI      |
+                         |  submits support Q   |
+                         +----------+-----------+
+                                    |
+                                    v
+                         +----------------------+
+                         | API Gateway Service  |
+                         | validate + publish   |
+                         +----------+-----------+
+                                    |
+                                    v
+                         Kafka topic: user_queries
+                                    |
+                                    v
+        +------------------------------------------------+
+        |        Intent Classification Service           |
+        |  classify query type, priority, and category   |
+        +-----------------------+------------------------+
+                                |
+                                v
+                    Kafka topic: classified_queries
+                                |
+                                v
+        +------------------------------------------------+
+        |          Retrieval Service                     |
+        |  embed query + search knowledge base           |
+        +-----------------------+------------------------+
+                                |
+                                v
+                   PostgreSQL + pgvector knowledge base
+                                |
+                                v
+                    Kafka topic: retrieved_context
+                                |
+                                v
+        +------------------------------------------------+
+        |        Response Generation Service             |
+        |  build prompt + generate grounded response     |
+        +-----------------------+------------------------+
+                                |
+                                v
+                   Kafka topic: generated_responses
+                                |
+                                v
+                         +----------------------+
+                         |  Response Consumer   |
+                         |  return/store answer |
+                         +----------------------+
+```
 
 ---
 
-### 🧠 Retrieval-Augmented Response System
+## ⚙️ Key Features
 
-Integrated **pgvector-based semantic retrieval** to search internal knowledge base documents before generating LLM responses, improving response relevance and grounding.
-
----
-
-### 📡 Kafka-Based Service Communication
-
-Implemented **Kafka producers and consumers** across services using topics such as:
-
-* `user_queries`
-* `classified_queries`
-* `retrieved_context`
-* `generated_responses`
-
-This enables **decoupled and scalable inter-service communication**.
+- Kafka-based event pipeline for asynchronous processing
+- Separate services for query intake, classification, retrieval, and response generation
+- pgvector semantic search over internal knowledge base content
+- LLM-generated support responses grounded in retrieved context
+- Docker Compose setup for running Kafka, PostgreSQL, and services together
 
 ---
 
-### 🐳 Containerized Distributed Deployment
+## 🔄 Application Flow
 
-Containerized the entire system using **Docker Compose**, orchestrating:
-
-* Kafka brokers
-* PostgreSQL database
-* multiple Node.js microservices
-
-for **reproducible deployments and scalable processing**.
+1. A customer submits a support query.
+2. The API service publishes the query to Kafka.
+3. The classification service identifies the query category and intent.
+4. The retrieval service searches relevant knowledge base content using pgvector.
+5. The response service generates an answer using retrieved context.
+6. The final response is published and returned or stored by the consumer.
 
 ---
 
-## 🎯 Key Learnings
+## ✅ Summary
 
-* Designing **event-driven distributed systems**
-* Implementing **Kafka-based service orchestration**
-* Building **LLM-powered support automation pipelines**
-* Deploying multi-service architectures using **Docker Compose**
+AI Customer Support Pipeline demonstrates event-driven backend design for LLM applications, including Kafka messaging, microservice boundaries, semantic retrieval, Dockerized infrastructure, and retrieval-grounded response generation.

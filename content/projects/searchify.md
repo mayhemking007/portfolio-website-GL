@@ -1,236 +1,90 @@
-# Searchify — AI search that reveals what’s missing
+# Searchify - AI Search Engine with Hybrid Retrieval and RAG 🔎
 
-**Searchify** is a production-grade AI-powered search engine that combines **hybrid search (keyword + semantic)** with **RAG (Retrieval-Augmented Generation)** and a unique **Critical Insight layer** to surface not just answers — but also their limitations.
+**Searchify** is a full-stack AI search engine that combines keyword search, semantic search, and RAG to generate grounded answers with source context.
 
----
-
-## 🔗 Links
-
-* 🐙 **GitHub Repository:** https://github.com/mayhemking007/searchify
+The project focuses on building the kind of backend pipeline used in modern AI search products: crawl content, index it, retrieve relevant chunks, generate an answer, and surface where the answer came from.
 
 ---
 
-## 🚀 Features
+## 📌 Project Snapshot
 
-* 🔎 **Hybrid Search**
-
-  * Combines BM25 (keyword search) + vector similarity
-  * Powered by Elasticsearch
-
-* 🤖 **RAG (AI Answers)**
-
-  * Generates answers using retrieved context
-  * Grounded responses with source attribution
-
-* ⚠ **Critical Insight Layer (Unique)**
-
-  * Highlights assumptions, limitations, or missing perspectives
-  * Improves trust and reasoning
-
-* 🌐 **Custom Web Crawler**
-
-  * URL seeding, crawling, and indexing pipeline
-  * Content cleaning + intelligent chunking
-
-* ⚡ **Fast Retrieval Pipeline**
-
-  * Redis caching
-  * Efficient chunk-based indexing
-
-* 📊 **Monitoring & Observability**
-
-  * Prometheus for metrics collection
-  * Grafana dashboards for visualization
-
-* 🎨 **Minimal Frontend**
-
-  * Google-like UX + AI answer layer
-  * Built with React + Tailwind CSS
+| Area | Details |
+| --- | --- |
+| Type | Full-stack AI search application |
+| Focus | Hybrid search, RAG, crawling, indexing, observability |
+| Frontend | React, Vite, Tailwind CSS |
+| Backend | Node.js, TypeScript, Express.js |
+| Infrastructure | Elasticsearch, Redis, BullMQ, PostgreSQL, Prometheus, Grafana |
+| Repository | https://github.com/mayhemking007/searchify |
 
 ---
 
-## 🧠 Architecture
+## Website View
 
-```
-Crawler → Indexer → Elasticsearch
-                ↓
-            Hybrid Search
-                ↓
-        Top Relevant Chunks
-                ↓
-        RAG (LLM Answer)
-        + Critical Insight
-                ↓
-            Frontend UI
+Searchify uses a clean search-first interface with an AI answer layer, source context, and critical insight output.
+
+![Searchify search interface](/photos/searchify-1.png)
+
+![Searchify answer view](/photos/searchify-2.png)
+
+---
+
+## 🔍 What It Does
+
+Searchify lets users ask a question and receive an AI-generated answer backed by retrieved source material.
+
+Core flow:
+
+```text
+Seed URLs
+  -> Crawler
+  -> Cleaner + Chunker
+  -> Background Indexing Workers
+  -> Elasticsearch + PostgreSQL + Redis
+  -> Hybrid Search
+  -> RAG Answer
+  -> Sources + Critical Insight
+  -> React Frontend
 ```
 
 ---
 
-## 🛠 Tech Stack
+## ⚙️ Key Features
 
-### Backend
+### Hybrid Search
 
-* Node.js + TypeScript
-* Express.js
-* BullMQ (workers)
-* Redis
+Combines keyword-based retrieval with semantic vector search so queries can match both exact terms and meaning.
 
-### Search & Storage
+### RAG Answers with Sources
 
-* Elasticsearch (hybrid retrieval)
-* PostgreSQL (metadata)
+Retrieves relevant chunks before generation, helping the AI answer stay grounded in indexed content instead of acting like a generic chatbot.
 
-### AI
+### Critical Insight Layer
 
-* Embeddings (vector search)
-* LLM (RAG answer generation)
+Adds a short critique of the generated answer by highlighting possible assumptions, missing context, or limitations.
 
-### Frontend
+### Crawling and Indexing Pipeline
 
-* React (Vite)
-* Tailwind CSS
+Uses a custom crawler, content cleaning, chunking, and asynchronous workers to prepare searchable content.
 
-### Monitoring
+### Observability
 
-* Prometheus
-* Grafana
+Includes Prometheus and Grafana metrics for tracking API latency, search latency, RAG latency, and request volume.
 
 ---
 
-## 📦 Project Structure
+## 🧠 What This Project Demonstrates
 
-```
-searchify/
-├── src/                # Backend
-├── client/             # Frontend 
-├── docker-compose.yml
-├── prometheus.yml
-└── README.md
-```
+- Designing a backend-heavy AI application
+- Building search and retrieval pipelines
+- Using queues and caching for background processing
+- Integrating RAG into a practical product flow
+- Thinking about answer quality, source grounding, and system observability
 
 ---
 
-## ⚙️ Setup
+## ✅ Summary
 
-### 1. Clone Repository
+Searchify is more than a chatbot wrapper. It demonstrates a complete AI search pipeline with crawling, chunking, indexing, hybrid retrieval, answer generation, source attribution, and monitoring.
 
-```bash
-git clone https://github.com/mayhemking007/searchify.git
-cd searchify
-```
-
----
-
-### 2. Install Dependencies
-
-#### Backend
-
-```bash
-npm install
-```
-
-#### Frontend
-
-```bash
-cd client
-npm install
-```
-
----
-
-### 3. Start Services (Elasticsearch + Monitoring)
-
-```bash
-docker-compose up -d
-```
-
----
-
-### 4. Run Backend
-
-```bash
-npm run dev
-```
-
----
-
-### 5. Run Frontend
-
-```bash
-cd client
-npm run dev
-```
-
----
-
-## 🔍 API Endpoints
-
-### Search + AI Answer
-
-```
-GET /ask?q=your_query
-```
-
-Response:
-
-```json
-{
-  "answer": "...",
-  "critique": "...",
-  "sources": [...]
-}
-```
-
----
-
-### Metrics (Monitoring)
-
-```
-GET /metrics
-```
-
----
-
-## 📊 Monitoring
-
-* Prometheus → `http://localhost:9090`
-* Grafana → `http://localhost:3001`
-
-Track:
-
-* API latency
-* Search latency
-* RAG latency
-* Request rate
-
----
-
-## 🧪 Example Query
-
-```
-What is Kafka?
-```
-
-Output:
-
-* AI-generated answer
-* ⚠ Critical insight
-* Source links
-
----
-
-## 💡 Key Learnings
-
-* Hybrid search (BM25 + vector)
-* RAG system design
-* Data quality impact on AI
-* Observability with Prometheus & Grafana
-* Distributed worker pipelines
-
----
-
-## 📌 Inspiration
-
-Inspired by modern AI search systems like Perplexity — but with an added focus on **critical thinking and epistemic awareness**.
-
----
+The project shows my ability to connect AI features with real backend system design.
