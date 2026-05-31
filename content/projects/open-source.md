@@ -1,16 +1,18 @@
 # Open Source Contributions 🌱
 
-## Docmost - Open-source Notion Alternative (20k+ stars)
+## Open Source Contributions Across AI & Developer Tooling
 
-**Docmost** is an open-source collaborative documentation platform with 20k+ GitHub stars.
-
-I contributed two merged fixes focused on editor reliability and localization quality.
+I like contributing to open-source projects focused on developer experience, editors, and AI tooling.
 
 ---
 
-## ✅ Merged Contributions
+## 🚀 Docmost — Open-source Notion Alternative (20k+ stars)
 
-### PR 1 - Read Mode Comment Fix
+**Docmost** is an open-source collaborative documentation platform with 20k+ GitHub stars.
+
+### ✅ Merged Contributions
+
+#### PR 1 — Read Mode Comment Fix
 
 [docmost/docmost#2146](https://github.com/docmost/docmost/pull/2146)
 
@@ -18,16 +20,26 @@ Fixed inline comment handling in read mode where comments could trigger unintend
 
 **Impact:** Improved editor stability and protected document content from accidental removal.
 
-### PR 2 - Localization Fix
+#### PR 2 — Localization Fix
 
 [docmost/docmost#2131](https://github.com/docmost/docmost/pull/2131)
 
 Fixed a German i18n rendering inconsistency.
 
 **Impact:** Improved localization quality for German-language users.
-
 ---
 
-## Summary
+## 🤖 Letta Code — Open-source AI Agent Development Environment (2.6k+ stars)
 
-These contributions reflect practical open-source work in a large, actively used product: debugging editor behavior, improving internationalization, and shipping focused fixes through the project contribution process.
+### ✅ Merged Contribution
+
+#### PR — Empty Text Block Filtering for Anthropic Requests
+
+[letta-ai/letta-code#2512](https://github.com/letta-ai/letta-code/pull/2512)
+
+Fixed request preprocessing to remove empty assistant text blocks before OpenRouter Anthropic requests.
+
+**Impact:** Improved request reliability and prevented malformed payload behavior in AI model integrations.
+
+
+
