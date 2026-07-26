@@ -57,7 +57,18 @@ export default function ThemedMarkdownImage(props: ImgProps) {
   }
 
   const isProjectPhoto = typeof src === "string" && src.startsWith("/photos/");
-  const imageClassName = isProjectPhoto
+  const isProjectLogo =
+    typeof src === "string" &&
+    src.startsWith("/photos/") &&
+    /(?:^|[-_])logo\.(?:png|jpe?g|webp|svg)$/i.test(src);
+  const imageClassName = isProjectLogo
+    ? [
+        "mx-auto my-6 block w-full max-w-64 rounded-2xl border border-[var(--border-default)] bg-[#050b0f] object-contain shadow-sm",
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")
+    : isProjectPhoto
     ? [
         "my-4 block w-full max-w-3xl rounded-md border border-[var(--border-default)] bg-[var(--sidebar-bg)] object-contain shadow-sm",
         className,

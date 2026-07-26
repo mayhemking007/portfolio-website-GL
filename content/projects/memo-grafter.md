@@ -1,121 +1,84 @@
-# MemoGrafter - Long-Term Memory for Chatbots 🧠
+![MemoGrafter logo](/photos/memografter-logo.png)
 
-**MemoGrafter** is a server-side TypeScript library that gives chatbots long-term, topic-aware memory without replaying the full conversation history into every prompt.
+# MemoGrafter
 
-It turns conversations into structured memory nodes, links related topics in a graph, and injects only the most relevant memory when the chatbot needs context.
+**Structured, graph-backed memory for TypeScript chatbots.**
 
----
+MemoGrafter turns conversations and raw text into topic-aware memory, recalls relevant facts later, and selectively transfers memory between chatbots or sessions.
 
-## 📌 Project Snapshot
-
-| Area | Details |
-| --- | --- |
-| Type | TypeScript / Node.js library |
-| Focus | Chatbot memory, graph retrieval, memory grafting |
-| Storage | PostgreSQL + pgvector |
-| Providers | OpenAI, Anthropic, Gemini, custom adapters |
-| GitHub | [mayhemking007/memo-grafter](https://github.com/mayhemking007/memo-grafter) |
-| NPM | https://www.npmjs.com/package/memo-grafter |
+[Website](https://memografter.com) · [GitHub](https://github.com/mayhemking007/memo-grafter) · [npm](https://www.npmjs.com/package/memo-grafter) · [Playground](https://mgplayground-green.vercel.app)
 
 ---
 
-## 💡 Why It Matters
+## Why MemoGrafter?
 
-Most chatbots forget anything outside the current context window. MemoGrafter solves this by converting long conversations into compact, searchable topic memory.
+Long conversations either overflow the context window or lose useful history when old messages are removed. MemoGrafter keeps memory outside the prompt and injects only relevant context when it is needed.
 
-Its key idea is **memory grafting**: one chatbot or session can selectively absorb useful memory from another without copying the entire history.
+Its key idea is **memory grafting**: selected memories can be copied into another chatbot or session without merging the complete conversation history.
 
 ---
 
-## 🧩 Architecture
+## How It Works
 
-```text
-                         +----------------------+
-                         |     Chatbot App      |
-                         |  invoke(user input)  |
-                         +----------+-----------+
-                                    |
-                                    v
-                         +----------------------+
-                         |  MemoGrafterAgent    |
-                         |  memory-aware chat   |
-                         +----------+-----------+
-                                    |
-                 +------------------+------------------+
-                 |                                     |
-                 v                                     v
-        +------------------+                  +------------------+
-        | Ingest Pipeline  |                  | Grafter Pipeline |
-        | build memory     |                  | retrieve memory  |
-        +--------+---------+                  +--------+---------+
-                 |                                     |
-                 v                                     v
-        +------------------+                  +------------------+
-        | Topic Detection  |                  | Relevant Nodes   |
-        | Segmentation     |                  | Graph Neighbours |
-        | Summarization    |                  | Token Budgeting  |
-        +--------+---------+                  +--------+---------+
-                 |                                     |
-                 +------------------+------------------+
-                                    |
-                                    v
-                         +----------------------+
-                         | PostgresGraphStore   |
-                         | messages, nodes,     |
-                         | embeddings, edges    |
-                         +----------+-----------+
-                                    |
-                                    v
-                         +----------------------+
-                         | PostgreSQL + pgvector|
-                         +----------------------+
+![MemoGrafter memory pipeline](/photos/memografter-flow.png)
 
-External adapters:
-  - LLM adapter: summarizes segments and generates chatbot responses
-  - Embedding adapter: converts messages and memory nodes into vectors
+New content is incrementally segmented into topics and atomic memories. PostgreSQL and pgvector store the nodes, embeddings, graph edges, lifecycle state, and graft provenance used for recall and transfer.
+
+---
+
+## What It Provides
+
+- Topic drift detection and incremental ingestion
+- Structured facts, insights, questions, tasks, and references
+- Semantic recall with graph-aware context
+- Selective grafting across chatbots and sessions
+- Text ingestion for documents, transcripts, and editors
+- OpenAI, Anthropic, Gemini, and custom adapters
+- Optional BullMQ ingestion and Redis recall caching
+- Local Studio for graph, table, and prompt inspection
+
+---
+
+## Quick Start
+
+Set up MemoGrafter's project files and database infrastructure:
+
+```bash
+npx memo-grafter init
+npx memo-grafter migrate
+```
+
+Create and initialize a memory-aware chatbot:
+
+```ts
+const agent = new MemoGrafterAgent({
+  db: { connectionString: process.env.DATABASE_URL! },
+  llm: new OpenAILLMAdapter("gpt-4o"),
+  embedder: new OpenAIEmbedAdapter("text-embedding-3-small"),
+});
+
+await agent.initialize();
+
+await agent.invoke("I am planning a trip to Japan.");
+await agent.invoke("I prefer quiet towns, bookstores, and local cafes.");
 ```
 
 ---
 
-## 🧱 Core Components
+## Architecture
 
-| Component | Role |
+| Layer | Responsibility |
 | --- | --- |
-| `MemoGrafter` | Low-level memory core. |
-| `MemoGrafterAgent` | Chatbot wrapper with `invoke()`, ingestion, and grafting. |
-| `IngestPipeline` | Converts conversations into topic memory. |
-| `TopicDriftDetector` | Detects topic changes and reentry. |
-| `GrafterPipeline` | Builds memory prompts from retrieved nodes. |
-| `PostgresGraphStore` | Stores messages, embeddings, nodes, and graph edges. |
-| `MemoGrafterFleet` | Enables memory sharing across multiple chatbots. |
+| `MemoGrafterAgent` | Chat, recall, ingestion, grafting, and session lifecycle |
+| Pipelines | Topic detection, memory extraction, retrieval, and prompt assembly |
+| `GraphStore` | Persistence boundary for messages, nodes, edges, and provenance |
+| `PostgresGraphStore` | PostgreSQL and pgvector implementation |
+| CLI and Studio | Setup, migrations, and local memory inspection |
+
+`MemoGrafterAgent` is a memory-aware chatbot wrapper—not an autonomous agent runtime. It manages what a chatbot can remember, recall, and transfer.
 
 ---
 
-## 🔄 Application Flow
+## Built With
 
-1. A chatbot receives messages through `MemoGrafterAgent.invoke()`.
-2. Messages are stored and embedded.
-3. Topic drift detection groups messages into segments.
-4. Segments become summarized memory nodes.
-5. Related nodes are connected in a graph.
-6. Relevant nodes are retrieved when memory is needed.
-7. MemoGrafter builds a token-budget-aware memory prompt.
-8. Another chatbot can graft selected memory into its own graph.
-
----
-
-## ⚙️ Key Features
-
-- Topic-based long-term memory
-- Relevant memory injection without full-history replay
-- Memory grafting between chatbots or sessions
-- PostgreSQL + pgvector graph storage
-- Provider adapters for OpenAI, Anthropic, Gemini, and custom models
-- Optional BullMQ + Redis background ingestion
-- Fleet API for multi-chatbot memory sharing
-
----
-
-## ✅ Summary
-
-MemoGrafter is my flagship AI infrastructure project. It shows my ability to design reusable backend systems for LLM applications, especially around memory, retrieval, embeddings, graph storage, and prompt construction.
+`TypeScript` · `Node.js` · `PostgreSQL` · `pgvector` · `BullMQ` · `Redis`

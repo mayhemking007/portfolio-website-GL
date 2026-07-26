@@ -19,11 +19,23 @@ export const markdownComponents = {
       </a>
     );
   },
-  h1: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
-    <h1 className="mb-4 mt-6 border-b border-[var(--border-default)] pb-2 font-sans text-2xl font-semibold text-[var(--foreground)]" {...props}>
-      {children}
-    </h1>
-  ),
+  h1: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => {
+    const isMemoGrafterHeading =
+      React.Children.toArray(children).join("").trim() === "MemoGrafter";
+    return (
+      <h1
+        className={[
+          "mb-4 mt-6 border-b border-[var(--border-default)] pb-2 font-sans text-2xl font-semibold text-[var(--foreground)]",
+          isMemoGrafterHeading ? "text-center" : "",
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        {...props}
+      >
+        {children}
+      </h1>
+    );
+  },
   h2: ({ children, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
     <h2 className="mb-3 mt-5 font-sans text-xl font-semibold text-[var(--foreground)]" {...props}>
       {children}
