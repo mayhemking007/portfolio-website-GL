@@ -4,11 +4,3 @@ I primarily work with **Node.js, PostgreSQL, Redis, and event-driven system patt
 
 Always interested in **learning, experimenting, and building systems** that work reliably under **real production constraints**.
 
----
-
-## 📊 GitHub Activity
-
-![GitHub Activity Graph](https://github-readme-activity-graph.vercel.app/graph?username=mayhemking007&theme=github-light)
-
-
-

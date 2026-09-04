@@ -3,6 +3,7 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import HeaderSocialLinks from "./HeaderSocialLinks";
 import ExperienceView from "./ExperienceView";
+import GitHubActivityCalendar from "./GitHubActivityCalendar";
 import SkillsView from "./SkillsView";
 import { markdownComponents } from "./markdownComponents";
 
@@ -60,6 +61,7 @@ export default function MarkdownViewer({
                 </div>
               </div>
             </div>
+            <GitHubActivityCalendar />
             <div className="mt-6 border-t border-[var(--border-default)] pt-6">
               <p className="mb-3 font-sans text-sm font-medium text-[var(--foreground-muted)]">
                 Connect
