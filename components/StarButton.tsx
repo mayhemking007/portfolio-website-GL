@@ -1,101 +1,103 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Modal from "./Modal";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import RepoPopover from "./RepoPopover";
 import StarIcon from "./icons/StarIcon";
 
-const STORAGE_KEY = "portfolio-starred";
+const storageKey = "portfolio-starred";
+const changeEvent = "portfolio-star-changed";
+const actionClass = "rounded-md border border-[var(--repo-popover-border)] px-3 py-2 text-xs font-medium hover:bg-[var(--repo-popover-hover)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]";
 
-type ModalStep = "already-starred" | "oops-ok" | "changed-mind-ok" | null;
+type Step = "confirm" | "misclick" | "changed-mind";
 
-function getStoredStarred(): boolean {
-  if (typeof window === "undefined") return false;
-  return localStorage.getItem(STORAGE_KEY) === "true";
+let sessionOverride: boolean | undefined;
+
+function readStar() {
+  try {
+    return sessionOverride ?? localStorage.getItem(storageKey) === "true";
+  } catch {
+    return sessionOverride ?? false;
+  }
 }
 
-const modalButtonClass =
-  "rounded border border-[var(--border-default)] px-3 py-1.5 font-mono text-sm text-[var(--foreground-muted)] transition-colors hover:text-[var(--foreground)] hover:bg-[var(--border-default)]/20";
+function subscribe(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  window.addEventListener(changeEvent, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(changeEvent, onChange);
+  };
+}
 
-export default function StarButton({ initialStarCount }: { initialStarCount: number }) {
-  const [starred, setStarred] = useState(false);
-  const [modal, setModal] = useState<ModalStep>(null);
+function saveStar(starred: boolean) {
+  try {
+    localStorage.setItem(storageKey, String(starred));
+    sessionOverride = undefined;
+  } catch {
+    sessionOverride = starred;
+  }
+  window.dispatchEvent(new Event(changeEvent));
+}
+
+export default function StarButton() {
+  const starred = useSyncExternalStore(subscribe, readStar, () => false);
+  const [step, setStep] = useState<Step>("confirm");
+  const message = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    setStarred(getStoredStarred());
-  }, []);
-
-  const displayCount = initialStarCount + (starred ? 1 : 0);
-  const label = starred ? "Starred" : "Star";
-
-  const handleClick = () => {
-    if (!starred) {
-      setStarred(true);
-      localStorage.setItem(STORAGE_KEY, "true");
-    } else {
-      setModal("already-starred");
-    }
-  };
+    if (step !== "confirm") message.current?.focus();
+  }, [step]);
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={handleClick}
-        className="flex cursor-pointer items-center gap-1 rounded border border-transparent px-1.5 py-0.5 font-mono text-xs text-[var(--foreground-muted)] transition-colors hover:border-[var(--border-default)] hover:text-[var(--foreground)]"
-        aria-label={starred ? "Starred" : "Star this repository"}
-      >
-        <StarIcon className="shrink-0" starred={starred} />
-        {label} {displayCount}
-      </button>
-
-      <Modal open={modal === "already-starred"} onClose={() => setModal(null)}>
-        <div className="font-mono text-sm text-[var(--foreground)]">
-          You already starred this repo ⭐
-        </div>
-        <div className="mt-1 font-mono text-xs text-[var(--foreground-muted)]">
-          Why remove the star?
-        </div>
-        <div className="mt-5 flex flex-nowrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setModal("oops-ok")}
-            className={modalButtonClass}
-          >
-            Oops, misclick
-          </button>
-          <button
-            type="button"
-            onClick={() => setModal("changed-mind-ok")}
-            className={modalButtonClass}
-          >
-            I changed my mind
-          </button>
-        </div>
-      </Modal>
-
-      <Modal open={modal === "oops-ok"} onClose={() => setModal(null)}>
-        <div className="font-mono text-sm text-[var(--foreground)]">All good 😄</div>
-        <div className="mt-1 font-mono text-xs text-[var(--foreground-muted)]">
-          Star safely stored.
-        </div>
-        <div className="mt-4 flex justify-end">
-          <button type="button" onClick={() => setModal(null)} className={modalButtonClass}>
-            OK
-          </button>
-        </div>
-      </Modal>
-
-      <Modal open={modal === "changed-mind-ok"} onClose={() => setModal(null)}>
-        <div className="font-mono text-sm text-[var(--foreground)]">That&apos;s fair.</div>
-        <div className="mt-1 font-mono text-xs text-[var(--foreground-muted)]">
-          But the star has already been merged into main 👀
-        </div>
-        <div className="mt-4 flex justify-end">
-          <button type="button" onClick={() => setModal(null)} className={modalButtonClass}>
-            OK
-          </button>
-        </div>
-      </Modal>
-    </>
+    <RepoPopover
+      label={starred ? "Starred" : "Star"}
+      title="Star options"
+      icon={<StarIcon className="size-3.5 shrink-0" starred={starred} outline={!starred} />}
+      width={320}
+      onActivate={() => {
+        if (!starred) {
+          saveStar(true);
+          return false;
+        }
+        setStep("confirm");
+        return true;
+      }}
+    >
+      {(id) => (
+        <>
+          <h2 ref={message} tabIndex={-1} className="text-base font-semibold tracking-tight focus:outline-none">
+            {step === "confirm" ? "You already starred this repo ⭐" : step === "misclick" ? "All good 😄" : "That's fair."}
+          </h2>
+          <p className="mt-1 text-sm leading-5 text-[color-mix(in_srgb,var(--foreground)_55%,var(--foreground-muted))]">
+            {step === "confirm"
+              ? "Are you sure you want to revert this commit?"
+              : step === "misclick"
+                ? "Star safely stored."
+                : "But the star has already been merged into main 👀"}
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+            {step === "confirm" ? (
+              <>
+                <button type="button" onClick={() => setStep("misclick")} className={actionClass}>Oops, misclick</button>
+                <button type="button" onClick={() => setStep("changed-mind")} className={actionClass}>I changed my mind</button>
+              </>
+            ) : (
+              <button type="button" popoverTarget={id} popoverTargetAction="hide" className={actionClass}>Done</button>
+            )}
+            {step === "changed-mind" && (
+              <button
+                type="button"
+                popoverTarget={id}
+                popoverTargetAction="hide"
+                onClick={() => saveStar(false)}
+                className="rounded-sm px-1 py-1.5 text-xs text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:underline focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+              >
+                Revert anyway
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    </RepoPopover>
   );
 }

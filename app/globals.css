@@ -7,6 +7,11 @@
   --border-default: #d0d7de;
   --sidebar-bg: #f6f8fa;
   --accent: #0969da;
+  --repo-popover-surface: #ffffff;
+  --repo-popover-border: #b8c0ca;
+  --repo-popover-shadow: 0 8px 28px rgb(31 35 40 / 18%);
+  --repo-popover-inset: #f6f8fa;
+  --repo-popover-hover: #eef2f6;
 }
 
 html.dark {
@@ -16,6 +21,11 @@ html.dark {
   --border-default: #30363d;
   --sidebar-bg: #161b22;
   --accent: #58a6ff;
+  --repo-popover-surface: #222831;
+  --repo-popover-border: #484f58;
+  --repo-popover-shadow: 0 8px 32px rgb(0 0 0 / 45%);
+  --repo-popover-inset: #171d25;
+  --repo-popover-hover: #303846;
 }
 
 @theme inline {
@@ -31,13 +41,47 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
-@keyframes status-dot-pulse {
+.repo-action-popover::before {
+  position: absolute;
+  top: -4px;
+  left: calc(var(--repo-popover-arrow) - 4px);
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  border-top: 1px solid var(--repo-popover-border);
+  border-left: 1px solid var(--repo-popover-border);
+  background: var(--repo-popover-surface);
+  pointer-events: none;
+  content: "";
+}
+
+.availability-dot {
+  box-shadow: 0 0 7px color-mix(in srgb, currentColor 65%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .repo-action-popover:popover-open {
+    animation: repo-action-enter 150ms ease-out;
+  }
+
+  .availability-dot {
+    animation: availability-glow 2.5s ease-in-out infinite;
+  }
+}
+
+@keyframes availability-glow {
   0%, 100% {
     opacity: 1;
-    box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.5);
+    box-shadow: 0 0 9px color-mix(in srgb, currentColor 75%, transparent);
   }
+
   50% {
-    opacity: 0.5;
-    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+    opacity: 0.4;
+    box-shadow: 0 0 2px color-mix(in srgb, currentColor 20%, transparent);
   }
+}
+
+@keyframes repo-action-enter {
+  from { opacity: 0; transform: translateY(-3px); }
+  to { opacity: 1; transform: translateY(0); }
 }

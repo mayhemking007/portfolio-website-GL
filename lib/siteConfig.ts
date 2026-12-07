@@ -3,12 +3,9 @@ export const siteConfig = {
   repo: "portfolio",
   linkedInUrl: "https://www.linkedin.com/in/sarthak-chaturvedi-4864271b4/",
   githubUrl: "https://github.com/mayhemking007",
+  xUrl: "https://x.com/sudo_samurai",
+  resumeUrl: "/download/resume.pdf",
+  emailUrl: "mailto:sarthakchat2018@gmail.com",
   githubRepoUrl: "https://github.com/mayhemking007/portfolio-website-GL.git",
-  repoMeta: {
-    stars: 68,
-    forks: 7,
-    language: "TypeScript",
-  },
-  lastCommit: "updated portfolio architecture",
-  lastCommitAge: "2 days ago",
+  branch: "main",
 } as const;

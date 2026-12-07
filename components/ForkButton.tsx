@@ -1,90 +1,81 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import Modal from "./Modal";
+import { useEffect, useRef, useState } from "react";
+import RepoPopover from "./RepoPopover";
 import CopyIcon from "./icons/CopyIcon";
 import ForkIcon from "./icons/ForkIcon";
 
-const modalButtonClass =
-  "rounded border border-[var(--border-default)] px-3 py-1.5 font-mono text-sm text-[var(--foreground-muted)] transition-colors hover:text-[var(--foreground)] hover:bg-[var(--border-default)]/20";
+const actionClass = "rounded-md border border-[var(--repo-popover-border)] px-3 py-2 text-xs font-medium hover:bg-[var(--repo-popover-hover)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]";
 
-type ForkButtonProps = {
-  repoUrl: string;
-  forkCount: number | null;
-};
+export default function ForkButton({ repoUrl }: { repoUrl: string }) {
+  const [feedback, setFeedback] = useState("");
+  const reset = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const field = useRef<HTMLInputElement>(null);
+  const sourceUrl = repoUrl.replace(/\.git$/, "");
 
-export default function ForkButton({ repoUrl, forkCount }: ForkButtonProps) {
-  const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  useEffect(() => () => clearTimeout(reset.current), []);
 
-  useEffect(() => {
-    if (!copied) return;
-    const t = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(t);
-  }, [copied]);
-
-  const handleCopy = useCallback(async () => {
+  async function copyUrl() {
+    clearTimeout(reset.current);
     try {
       await navigator.clipboard.writeText(repoUrl);
-      setCopied(true);
+      setFeedback("Copied!");
     } catch {
-      // ignore
+      field.current?.focus();
+      field.current?.select();
+      setFeedback("Copy the selected URL.");
     }
-  }, [repoUrl]);
-
-  const handleViewSource = useCallback(() => {
-    window.open(repoUrl, "_blank");
-  }, [repoUrl]);
+    reset.current = setTimeout(() => setFeedback(""), 2200);
+  }
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex cursor-pointer items-center gap-1 rounded border border-transparent px-1.5 py-0.5 font-mono text-xs text-[var(--foreground-muted)] transition-colors hover:border-[var(--border-default)] hover:text-[var(--foreground)]"
-        aria-label="Fork repository"
-      >
-        <ForkIcon className="shrink-0" />
-        Fork
-      </button>
-
-      <Modal
-        open={open}
-        onClose={() => setOpen(false)}
-        contentClassName="w-[34rem] min-w-[34rem] max-w-[calc(100vw-2rem)] max-[400px]:w-full max-[400px]:min-w-0 max-[400px]:max-w-[calc(100vw-2rem)] rounded-lg border border-[var(--border-default)] bg-[var(--background)] p-4 sm:p-6 shadow-lg"
-      >
-        <div className="font-mono text-sm text-[var(--foreground)]">
-          Clone this repo using the link below
-        </div>
-        <div className="mt-4 flex w-full items-center gap-2 rounded border border-[var(--border-default)] bg-[var(--background)] px-3 py-2 font-mono text-sm text-[var(--foreground)]">
-          <span className="min-w-0 flex-1 break-all">{repoUrl}</span>
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="shrink-0 rounded p-1 text-[var(--foreground-muted)] transition-colors hover:bg-[var(--border-default)]/20 hover:text-[var(--foreground)]"
-            aria-label="Copy repository URL"
-          >
-            <CopyIcon className="h-4 w-4" />
-          </button>
-          {copied && (
-            <span className="shrink-0 font-mono text-xs text-[var(--accent)]">
-              Copied!
-            </span>
-          )}
-        </div>
-        <div className="mt-4 font-mono text-sm text-[var(--foreground)]">
-          To Fork this repo -
-        </div>
-        <div className="mt-4">
-          <button
-            type="button"
-            onClick={handleViewSource}
-            className={modalButtonClass}
-          >
-            View Source
-          </button>
-        </div>
-      </Modal>
-    </>
+    <RepoPopover
+      label="Fork"
+      title="Clone this portfolio"
+      icon={<ForkIcon className="size-3.5 shrink-0" />}
+      width={400}
+      onActivate={() => {
+        clearTimeout(reset.current);
+        setFeedback("");
+        return true;
+      }}
+    >
+      {() => (
+        <>
+          <h2 className="text-base font-semibold tracking-tight">Clone this portfolio</h2>
+          <p className="mt-1 text-sm leading-5 text-[color-mix(in_srgb,var(--foreground)_55%,var(--foreground-muted))]">Like the design? Feel free to explore the source code.</p>
+          <div className="mt-4 flex items-center justify-between gap-2 text-xs text-[var(--foreground-muted)]">
+            <label className="font-mono font-semibold text-[var(--foreground)]" htmlFor="portfolio-clone-url">HTTPS</label>
+            <span role="status">{feedback}</span>
+          </div>
+          <div className="mt-1.5 flex min-w-0 items-center rounded-md border border-[var(--repo-popover-border)] bg-[var(--repo-popover-inset)] focus-within:border-[var(--accent)]">
+            <input
+              ref={field}
+              id="portfolio-clone-url"
+              aria-label="HTTPS clone URL"
+              type="text"
+              readOnly
+              value={repoUrl}
+              title={repoUrl}
+              onFocus={(event) => event.currentTarget.select()}
+              className="min-w-0 flex-1 truncate bg-transparent px-2 py-2 font-mono text-xs outline-none focus:text-clip"
+            />
+            <button
+              type="button"
+              onClick={copyUrl}
+              aria-label="Copy repository URL"
+              title="Copy repository URL"
+              className="mr-1 grid size-7 shrink-0 place-items-center rounded-sm text-[var(--foreground-muted)] hover:bg-[var(--repo-popover-hover)] hover:text-[var(--foreground)] focus-visible:outline-2 focus-visible:outline-[var(--accent)]"
+            >
+              <CopyIcon className="size-3.5" />
+            </button>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <a href={sourceUrl} target="_blank" rel="noopener noreferrer" className={actionClass}>View source</a>
+            <a href={`${sourceUrl}/fork`} target="_blank" rel="noopener noreferrer" className={actionClass}>Fork on GitHub</a>
+          </div>
+        </>
+      )}
+    </RepoPopover>
   );
 }

@@ -1,13 +1,15 @@
-type StarIconProps = { className?: string; starred?: boolean };
+type StarIconProps = { className?: string; starred?: boolean; outline?: boolean };
 
-export default function StarIcon({ className, starred }: StarIconProps) {
+export default function StarIcon({ className, starred, outline = false }: StarIconProps) {
   return (
     <svg
       className={starred ? `${className ?? ""} text-yellow-500`.trim() : className}
       width="14"
       height="14"
       viewBox="0 0 16 16"
-      fill="currentColor"
+      fill={outline ? "none" : "currentColor"}
+      stroke={outline ? "currentColor" : undefined}
+      strokeWidth={outline ? 0.75 : undefined}
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden
     >

@@ -1,45 +1,21 @@
 import Link from "next/link";
 import { siteConfig } from "@/lib/siteConfig";
 import { getFolderByName } from "@/lib/fileTree";
-import { contentPathToHref, folderToHref } from "@/lib/pathUtils";
+import { folderToHref } from "@/lib/pathUtils";
 
 export default function Breadcrumb({
   pathSegments,
-  isDirectory,
-  owner,
-  repo,
 }: {
-  pathSegments: string[];
-  isDirectory: boolean;
-  owner?: string;
-  repo?: string;
+  pathSegments: readonly string[];
 }) {
-  const o = owner ?? siteConfig.owner;
-  const r = repo ?? siteConfig.repo;
-
   const segments: { label: string; href?: string }[] = [
-    { label: o, href: "/" },
-    { label: r, href: "/" },
+    { label: siteConfig.repo, href: "/" },
   ];
 
-  let accumulated: string[] = [];
-  for (let i = 0; i < pathSegments.length; i++) {
-    const segment = pathSegments[i];
-    const isLast = i === pathSegments.length - 1;
-    accumulated.push(segment);
-    if (isLast) {
-      segments.push({ label: segment });
-    } else {
-      const folder = getFolderByName(segment);
-      if (folder) {
-        segments.push({ label: segment, href: folderToHref(segment) });
-      } else {
-        const contentPath = accumulated.join("/");
-        const href = contentPath === "README.md" ? "/" : contentPathToHref(contentPath);
-        segments.push({ label: segment, href });
-      }
-    }
-  }
+  pathSegments.forEach((label, index) => {
+    const folder = index < pathSegments.length - 1 && getFolderByName(label);
+    segments.push({ label, href: folder ? folderToHref(folder.name) : undefined });
+  });
 
   return (
     <nav
@@ -58,7 +34,7 @@ export default function Breadcrumb({
                 {s.label}
               </Link>
             ) : (
-              <span className="text-[var(--foreground)]">{s.label}</span>
+              <span aria-current="page" className="text-[var(--foreground)]">{s.label}</span>
             )}
           </li>
         ))}

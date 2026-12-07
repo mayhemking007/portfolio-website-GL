@@ -1,11 +1,24 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 
 type ImgProps = React.ImgHTMLAttributes<HTMLImageElement>;
 
 const THEME_STORAGE_KEY = "portfolio-theme";
+
+function subscribeToTheme(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
+
+function readStoredTheme(): "light" | "dark" {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY) === "light" ? "light" : "dark";
+  } catch {
+    return "dark";
+  }
+}
 
 function getThemedSrc(src?: string, theme?: "light" | "dark"): string | undefined {
   if (!src) return src;
@@ -27,13 +40,7 @@ export default function ThemedMarkdownImage(props: ImgProps) {
   const { resolvedTheme } = useTheme();
   const { src, alt, className, ...rest } = props;
 
-  // Resolve theme only after mount so we read localStorage on the client (server always sends dark otherwise).
-  const [clientTheme, setClientTheme] = useState<"light" | "dark" | null>(null);
-
-  useEffect(() => {
-    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
-    setClientTheme(stored === "light" ? "light" : "dark");
-  }, []);
+  const clientTheme = useSyncExternalStore(subscribeToTheme, readStoredTheme, () => null);
 
   const effectiveTheme =
     resolvedTheme === "light" || resolvedTheme === "dark"

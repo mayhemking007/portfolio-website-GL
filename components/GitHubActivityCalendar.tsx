@@ -10,9 +10,11 @@ const GitHubCalendar = dynamic(
     ssr: false,
     loading: () => (
       <div
-        className="h-[148px] min-w-[740px] animate-pulse rounded bg-[var(--background)]"
-        aria-label="Loading GitHub activity"
-      />
+        className="flex min-h-36 items-center text-sm"
+        role="status"
+      >
+        Loading GitHub activity…
+      </div>
     ),
   }
 );
@@ -27,14 +29,18 @@ export default function GitHubActivityCalendar() {
   const colorScheme = resolvedTheme === "light" ? "light" : "dark";
 
   return (
-    <section aria-labelledby="github-activity-heading" className="mt-6">
+    <section aria-labelledby="github-activity-heading" className="min-w-0">
       <h2
         id="github-activity-heading"
-        className="mb-3 font-sans text-xl font-semibold text-[var(--foreground)]"
+        className="mb-4 text-xl font-semibold tracking-tight"
       >
-        📊 GitHub Activity
+        GitHub Activity
       </h2>
-      <div className="overflow-x-auto rounded-md border border-[var(--border-default)] bg-[var(--sidebar-bg)] p-4 text-[var(--foreground-muted)]">
+      <div className="max-w-full overflow-x-auto rounded-md border border-[var(--border-default)] bg-[var(--sidebar-bg)] p-3 text-[var(--foreground-muted)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)] sm:p-4"
+        tabIndex={0}
+        role="region"
+        aria-label="GitHub contribution calendar"
+      >
         <GitHubCalendar
           username="mayhemking007"
           blockSize={12}

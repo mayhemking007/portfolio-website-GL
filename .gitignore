@@ -49,3 +49,7 @@ Thumbs.db
 
 # Misc
 *.pem
+
+# Private Goodreads export. Commit only the generated bookshelf data.
+/data/goodreads_library_export.csv
+/data/.cover-sync-cache.json

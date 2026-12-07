@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getFolderByName } from "@/lib/fileTree";
 import { contentPathToHref } from "@/lib/pathUtils";
-import FileIcon from "./icons/FileIcon";
+import FileTypeIcon from "./icons/FileTypeIcon";
 
 export default function DirectoryView({
   folderName,
@@ -36,11 +36,11 @@ export default function DirectoryView({
                 >
                   <td className="px-4 py-2">
                     <Link
-                      href={contentPathToHref(`${folderName}/${child.name}`)}
+                      href={contentPathToHref(child.contentPath)}
                       onClick={onNavigate}
                       className="flex items-center gap-2 text-[var(--accent)] hover:underline"
                     >
-                      <FileIcon className="h-4 w-4 shrink-0 text-[var(--foreground-muted)]" />
+                      <FileTypeIcon name={child.name} />
                       {child.name}
                     </Link>
                   </td>
