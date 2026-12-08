@@ -8,6 +8,7 @@ import ScribblesEmailLink, { scribblesLinkClass } from "@/components/ScribblesEm
 import { markdownComponents } from "@/components/markdownComponents";
 import { scribblesHref, writingHref, writingMetadata } from "@/lib/scribbles";
 import { getWritingPieces } from "@/lib/scribblesContent";
+import { getBreadcrumbPath } from "@/lib/fileTree";
 
 const linkClass = "rounded-sm text-sm text-[var(--accent)] hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--accent)]";
 
@@ -39,9 +40,9 @@ export default async function ReadingPage({ params }: { params: Promise<{ slug: 
 
   return (
     <AppShell currentPath="writings/scribbles.md">
-      <Breadcrumb pathSegments={["writings", "scribbles.md", metadata.title]} parentLinks={{ "scribbles.md": scribblesHref }} />
+      <Breadcrumb pathSegments={[...getBreadcrumbPath("writings/scribbles.md"), metadata.title]} parentLinks={{ "scribbles.md": scribblesHref }} />
       <main className="min-h-0 min-w-0 flex-1 overflow-y-auto border-l border-[var(--border-default)] bg-[var(--background)] px-5 py-8 sm:px-8 sm:py-10">
-        <article className="mx-auto max-w-[44rem]">
+        <article className="mx-auto min-w-0 max-w-[44rem] wrap-anywhere">
           <Link href={scribblesHref} className={linkClass}><span aria-hidden="true">← </span>Back to Scribbles</Link>
           <header className="mb-7 mt-5">
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{metadata.title}</h1>
@@ -54,7 +55,7 @@ export default async function ReadingPage({ params }: { params: Promise<{ slug: 
               </p>
             )}
           </header>
-          <div className="break-words font-[Georgia,serif] text-[18px] leading-[1.85] [&_blockquote]:my-5 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--border-default)] [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:my-5 [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:my-4 [&_h3]:text-xl [&_h3]:font-semibold [&_hr]:mx-auto [&_hr]:my-8 [&_hr]:w-16 [&_hr]:border-[var(--border-default)] [&_ol]:my-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-5 [&_ul]:my-5 [&_ul]:list-disc [&_ul]:pl-6">
+          <div className="wrap-anywhere font-[Georgia,serif] text-[17px] leading-[1.85] sm:text-[18px] [&_blockquote]:my-5 [&_blockquote]:border-l-2 [&_blockquote]:border-[var(--border-default)] [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:my-5 [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:my-4 [&_h3]:text-xl [&_h3]:font-semibold [&_hr]:mx-auto [&_hr]:my-8 [&_hr]:w-16 [&_hr]:border-[var(--border-default)] [&_ol]:my-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:my-5 [&_ul]:my-5 [&_ul]:list-disc [&_ul]:pl-6">
             <ReactMarkdown remarkPlugins={[remarkGfm]} components={{
               a: markdownComponents.a,
               img: markdownComponents.img,
@@ -75,8 +76,8 @@ export default async function ReadingPage({ params }: { params: Promise<{ slug: 
           </footer>
           {(previous || next) && (
             <nav aria-label="Manuscript chapters" className="mt-4 flex flex-wrap justify-between gap-4">
-              {previous && <Link href={writingHref(previous.slug)} rel="prev" className={linkClass}>← Previous chapter: {previous.title}</Link>}
-              {next && <Link href={writingHref(next.slug)} rel="next" className={`ml-auto ${linkClass}`}>Next chapter: {next.title} →</Link>}
+              {previous && <Link href={writingHref(previous.slug)} rel="prev" className={`${linkClass} min-w-0`}>← Previous chapter: {previous.title}</Link>}
+              {next && <Link href={writingHref(next.slug)} rel="next" className={`ml-auto min-w-0 ${linkClass}`}>Next chapter: {next.title} →</Link>}
             </nav>
           )}
         </article>

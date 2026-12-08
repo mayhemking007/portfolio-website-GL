@@ -24,11 +24,11 @@ export default function Breadcrumb({
   return (
     <nav
       aria-label="Breadcrumb"
-      className="border-b border-[var(--border-default)] bg-[var(--background)] px-4 py-2 font-mono text-sm text-[var(--foreground-muted)]"
+      className="min-w-0 border-b border-[var(--border-default)] bg-[var(--background)] px-3 py-1 font-mono text-xs text-[var(--foreground-muted)] md:px-4 md:py-2 md:text-sm"
     >
       <ol className="flex flex-wrap items-center gap-1">
         {segments.map((s, i) => (
-          <li key={i} className="flex items-center gap-1">
+          <li key={i} className="flex min-w-0 items-center gap-1 wrap-anywhere">
             {i > 0 && <span className="select-none">/</span>}
             {s.href ? (
               <Link

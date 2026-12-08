@@ -1,14 +1,18 @@
 import { contentPathToHref } from "./pathUtils";
+import { scribblesHref } from "./scribbles";
 import { currentlyReadingBooks } from "./bookshelfData";
 import type { Book } from "./bookshelf";
 
 export type CurrentActivity = {
-  label: "Building" | "Reading" | "Writing";
+  label: "Building" | "Reading";
   title: string;
   description: string;
   href?: string;
   cover?: { src: string; alt: string };
   readingBooks?: readonly Pick<Book, "id" | "title" | "author">[];
+} | {
+  label: "Writing";
+  links: readonly { title: string; description: string; href: string }[];
 };
 
 export const currentActivities: readonly CurrentActivity[] = [
@@ -27,7 +31,17 @@ export const currentActivities: readonly CurrentActivity[] = [
   },
   {
     label: "Writing",
-    title: "Technical articles & short fiction",
-    description: "Two ways I explore ideas and put what I’m learning into words.",
+    links: [
+      {
+        title: "Technical writing",
+        description: "Notes on software, systems, and what I'm learning.",
+        href: contentPathToHref("writings/tech-articles.md"),
+      },
+      {
+        title: "Scribbles",
+        description: "Stories, poems, and unfinished thoughts.",
+        href: scribblesHref,
+      },
+    ],
   },
 ];

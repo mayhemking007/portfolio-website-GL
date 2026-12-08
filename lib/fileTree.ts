@@ -1,12 +1,13 @@
 export type FileTreeFile = { type: "file"; name: string; contentPath: string };
-export type FileTreeFolder = { type: "folder"; name: string; children: readonly FileTreeFile[] };
+export type FileTreeFolder = { type: "folder"; name: string; routeSegment?: string; children: readonly FileTreeFile[] };
 
 type FileTreeNode = FileTreeFile | FileTreeFolder;
 
 export const FILE_TREE: readonly FileTreeNode[] = [
   { type: "file", name: "about.html", contentPath: "about.md" },
-  { type: "file", name: "skills.cpp", contentPath: "skills.md" },
   { type: "file", name: "experience.rb", contentPath: "experience.md" },
+  { type: "file", name: "skills.cpp", contentPath: "skills.md" },
+  { type: "file", name: "open-source.yml", contentPath: "projects/open-source.md" },
   {
     type: "folder",
     name: "projects",
@@ -17,16 +18,16 @@ export const FILE_TREE: readonly FileTreeNode[] = [
       { type: "file", name: "team-track.ts", contentPath: "projects/team-track.md" },
     ],
   },
-  { type: "file", name: "open-source.yml", contentPath: "projects/open-source.md" },
-  { type: "file", name: "bookshelf.json", contentPath: "reading.md" },
   {
     type: "folder",
-    name: "writings",
+    name: "writing",
+    routeSegment: "writings",
     children: [
       { type: "file", name: "tech-articles.md", contentPath: "writings/tech-articles.md" },
       { type: "file", name: "scribbles.md", contentPath: "writings/scribbles.md" },
     ],
   },
+  { type: "file", name: "bookshelf.json", contentPath: "reading.md" },
 ];
 
 const fileLabels = new Map(
@@ -49,4 +50,8 @@ export function getBreadcrumbPath(contentPath: string): readonly string[] {
 
 export function getFolderByName(name: string): FileTreeFolder | undefined {
   return FILE_TREE.find((node): node is FileTreeFolder => node.type === "folder" && node.name === name);
+}
+
+export function getFolderByRoute(segment: string): FileTreeFolder | undefined {
+  return FILE_TREE.find((node): node is FileTreeFolder => node.type === "folder" && (node.routeSegment ?? node.name) === segment);
 }

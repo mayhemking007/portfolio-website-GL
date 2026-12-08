@@ -5,10 +5,20 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 const STORAGE_KEY = "portfolio-sidebar-width";
 const DEFAULT_WIDTH = 272;
 const MIN_WIDTH = 260;
-const MAX_WIDTH = 280;
+const MAX_WIDTH = 400;
+const MIN_CONTENT_WIDTH = 460;
 
-function clampWidth(width: number) {
-  return Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, width));
+function clampWidth(width: number, maxWidth = MAX_WIDTH) {
+  return Math.min(maxWidth, Math.max(MIN_WIDTH, width));
+}
+
+function getViewportMaxWidth() {
+  return clampWidth(document.documentElement.clientWidth - MIN_CONTENT_WIDTH);
+}
+
+function subscribeToResize(onChange: () => void) {
+  window.addEventListener("resize", onChange);
+  return () => window.removeEventListener("resize", onChange);
 }
 
 function getStoredWidth() {
@@ -35,14 +45,15 @@ function saveWidth(width: number) {
 
 export default function ResizableSidebar({ children }: { children: React.ReactNode }) {
   const storedWidth = useSyncExternalStore(subscribeToStorage, getStoredWidth, () => DEFAULT_WIDTH);
+  const maxWidth = useSyncExternalStore(subscribeToResize, getViewportMaxWidth, () => MAX_WIDTH);
   const [manualWidth, setManualWidth] = useState<number>();
   const [isDragging, setIsDragging] = useState(false);
-  const width = manualWidth ?? storedWidth;
+  const width = clampWidth(manualWidth ?? storedWidth, maxWidth);
 
   useEffect(() => {
     if (!isDragging) return;
     const onMove = (event: MouseEvent) => {
-      const nextWidth = clampWidth(event.clientX);
+      const nextWidth = clampWidth(event.clientX, maxWidth);
       setManualWidth(nextWidth);
       saveWidth(nextWidth);
     };
@@ -60,7 +71,7 @@ export default function ResizableSidebar({ children }: { children: React.ReactNo
       document.body.style.cursor = previousCursor;
       document.body.style.userSelect = previousSelection;
     };
-  }, [isDragging]);
+  }, [isDragging, maxWidth]);
 
   return (
     <div className="sticky top-0 flex max-h-dvh flex-col" style={{ width }}>
@@ -71,7 +82,7 @@ export default function ResizableSidebar({ children }: { children: React.ReactNo
         aria-orientation="vertical"
         aria-valuenow={width}
         aria-valuemin={MIN_WIDTH}
-        aria-valuemax={MAX_WIDTH}
+        aria-valuemax={maxWidth}
         tabIndex={0}
         onMouseDown={(event) => {
           event.preventDefault();
@@ -80,7 +91,7 @@ export default function ResizableSidebar({ children }: { children: React.ReactNo
         onKeyDown={(event) => {
           if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
           event.preventDefault();
-          const nextWidth = clampWidth(width + (event.key === "ArrowLeft" ? -4 : 4));
+          const nextWidth = clampWidth(width + (event.key === "ArrowLeft" ? -4 : 4), maxWidth);
           setManualWidth(nextWidth);
           saveWidth(nextWidth);
         }}

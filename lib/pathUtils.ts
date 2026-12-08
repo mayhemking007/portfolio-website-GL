@@ -1,4 +1,4 @@
-import { getFolderByName, isContentPath } from "./fileTree";
+import { getFolderByName, getFolderByRoute, isContentPath } from "./fileTree";
 
 export type ResolvedPath =
   | { type: "file"; contentPath: string }
@@ -9,9 +9,8 @@ export function resolveUrlPath(pathSegments?: string[]): ResolvedPath {
   if (!pathSegments?.length) return { type: "file", contentPath: "about.md" };
 
   const [first] = pathSegments;
-  if (pathSegments.length === 1 && getFolderByName(first)) {
-    return { type: "directory", folderName: first };
-  }
+  const folder = pathSegments.length === 1 ? getFolderByRoute(first) : undefined;
+  if (folder) return { type: "directory", folderName: folder.name };
 
   const path = pathSegments.join("/");
   const contentPath =
@@ -29,5 +28,5 @@ export function contentPathToHref(contentPath: string): string {
 }
 
 export function folderToHref(folderName: string): string {
-  return `/${folderName}`;
+  return `/${getFolderByName(folderName)?.routeSegment ?? folderName}`;
 }

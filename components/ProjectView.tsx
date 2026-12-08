@@ -88,7 +88,7 @@ const syntaxTokens = /("(?:[^"\\]|\\.)*"|\b(?:import|from|const|new|await)\b)/g;
 
 function CodeExample({ example }: { example: NonNullable<Project["examples"]>[number] }) {
   return (
-    <figure>
+    <figure className="min-w-0">
       <figcaption className="mb-2 text-sm font-medium">{example.label}</figcaption>
       <pre tabIndex={0} className={`overflow-x-auto rounded-lg p-4 text-xs leading-6 sm:text-sm ${surface} ${focus}`}>
         <code className={`language-${example.language}`}>
@@ -125,11 +125,11 @@ export default function ProjectView({ project }: { project: Project }) {
         </header>
 
         {!!project.highlights?.length && (
-          <dl aria-label="Project highlights" className={`flex flex-wrap gap-x-8 gap-y-3 border-y py-3 ${border}`}>
+          <dl aria-label="Project highlights" className={`grid grid-cols-2 gap-x-4 gap-y-3 border-y py-3 @min-[40rem]:flex @min-[40rem]:flex-wrap @min-[40rem]:gap-x-8 ${border}`}>
             {project.highlights.map(({ value, label }) => (
-              <div key={label} className="flex min-w-36 flex-1 flex-col">
+              <div key={label} className="flex min-w-0 flex-1 flex-col @min-[40rem]:min-w-36">
                 <dt className={`text-xs ${muted}`}>{label}</dt>
-                <dd className="order-first text-lg font-semibold tabular-nums">{value}</dd>
+                <dd className="order-first wrap-anywhere text-base font-semibold tabular-nums @min-[40rem]:text-lg">{value}</dd>
               </div>
             ))}
           </dl>

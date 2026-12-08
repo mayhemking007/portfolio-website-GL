@@ -34,8 +34,8 @@ export default function ReadingHistory({ books, separated = false }: { books: re
   return (
     <section aria-labelledby="finished-heading" className={separated ? "border-t border-[var(--border-default)] pt-6 sm:pt-8" : undefined}>
       <h2 ref={heading} id="finished-heading" tabIndex={-1} className="scroll-mt-4 text-xl font-semibold tracking-tight">Finished</h2>
-      <div className="mt-3 grid grid-cols-2 gap-2 @min-[39rem]:grid-cols-[minmax(12rem,1fr)_auto_auto_auto]">
-        <label className="col-span-2 @min-[39rem]:col-span-1">
+      <div className="mt-3 grid grid-cols-2 gap-2 @min-[21rem]:grid-cols-3 @min-[39rem]:grid-cols-[minmax(12rem,1fr)_auto_auto_auto]">
+        <label className="col-span-full @min-[39rem]:col-span-1">
           <span className="sr-only">Search by title or author</span>
           <input type="search" value={filters.query} placeholder="Search title or author" onChange={(event) => updateFilters({ query: event.target.value })} className={fieldClass} />
         </label>
@@ -55,7 +55,7 @@ export default function ReadingHistory({ books, separated = false }: { books: re
             {books.some((book) => !getYearRead(book)) && <option value="unknown">Unknown year</option>}
           </select>
         </label>
-        <label className="col-span-2 @min-[39rem]:col-span-1">
+        <label className="col-span-2 @min-[21rem]:col-span-1">
           <span className="sr-only">Sort finished books</span>
           <select value={filters.sort} onChange={(event) => updateFilters({ sort: event.target.value as BookSort })} className={fieldClass}>
             <option value="recent">Recently read</option>

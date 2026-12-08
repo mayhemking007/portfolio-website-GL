@@ -3,13 +3,14 @@ import Breadcrumb from "@/components/Breadcrumb";
 import ScribblesEmailLink, { scribblesEmailHref, scribblesLinkClass } from "@/components/ScribblesEmailLink";
 import ScribblesList from "@/components/ScribblesList";
 import { getWritingIndex } from "@/lib/scribblesContent";
+import { getBreadcrumbPath } from "@/lib/fileTree";
 
 export default async function ScribblesPage() {
   const pieces = await getWritingIndex();
 
   return (
     <AppShell currentPath="writings/scribbles.md">
-      <Breadcrumb pathSegments={["writings", "scribbles.md"]} />
+      <Breadcrumb pathSegments={getBreadcrumbPath("writings/scribbles.md")} />
       <main className="min-h-0 min-w-0 flex-1 overflow-y-auto border-l border-[var(--border-default)] bg-[var(--background)] px-5 py-8 sm:px-8 sm:py-9">
         <div className="@container mx-auto max-w-[65rem]">
           <header>

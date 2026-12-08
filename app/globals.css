@@ -41,6 +41,10 @@ body {
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
+html:has(#sidebar-drawer[open]) {
+  overflow: hidden;
+}
+
 .repo-action-popover::before {
   position: absolute;
   top: -4px;

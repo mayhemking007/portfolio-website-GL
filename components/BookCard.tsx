@@ -36,7 +36,7 @@ export default function BookCard({ book, showReadingDetails = false }: { book: B
             />
           )}
         </div>
-        <p title={book.title} className="mt-2 line-clamp-2 text-sm font-medium leading-5 group-hover:text-[var(--accent)]">{book.title}</p>
+        <p title={book.title} className="mt-2 line-clamp-2 wrap-anywhere text-sm font-medium leading-5 group-hover:text-[var(--accent)]">{book.title}</p>
         {book.author && <p className="line-clamp-1 text-xs leading-5 text-[var(--foreground-muted)]">{book.author}</p>}
         {showReadingDetails && (book.rating || year) && (
           <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[var(--foreground-muted)]">
