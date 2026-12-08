@@ -5,16 +5,20 @@ import { folderToHref } from "@/lib/pathUtils";
 
 export default function Breadcrumb({
   pathSegments,
+  parentLinks,
 }: {
   pathSegments: readonly string[];
+  parentLinks?: Readonly<Record<string, string>>;
 }) {
   const segments: { label: string; href?: string }[] = [
     { label: siteConfig.repo, href: "/" },
   ];
 
   pathSegments.forEach((label, index) => {
-    const folder = index < pathSegments.length - 1 && getFolderByName(label);
-    segments.push({ label, href: folder ? folderToHref(folder.name) : undefined });
+    const isParent = index < pathSegments.length - 1;
+    const folder = isParent && getFolderByName(label);
+    const href = isParent ? parentLinks?.[label] ?? (folder ? folderToHref(folder.name) : undefined) : undefined;
+    segments.push({ label, href });
   });
 
   return (
@@ -34,7 +38,7 @@ export default function Breadcrumb({
                 {s.label}
               </Link>
             ) : (
-              <span aria-current="page" className="text-[var(--foreground)]">{s.label}</span>
+              <span aria-current={i === segments.length - 1 ? "page" : undefined} className="text-[var(--foreground)]">{s.label}</span>
             )}
           </li>
         ))}

@@ -24,7 +24,7 @@ export const FILE_TREE: readonly FileTreeNode[] = [
     name: "writings",
     children: [
       { type: "file", name: "tech-articles.md", contentPath: "writings/tech-articles.md" },
-      { type: "file", name: "short-stories.md", contentPath: "writings/short-stories.md" },
+      { type: "file", name: "scribbles.md", contentPath: "writings/scribbles.md" },
     ],
   },
 ];
